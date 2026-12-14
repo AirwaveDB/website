@@ -22,10 +22,12 @@ Open [http://127.0.0.1:8080/](http://127.0.0.1:8080/). No build, API key or pack
 
 ## Hosting and checks
 
-Serve `index.html`, `app.js` and `styles.css` together. All local asset paths are relative, so a project subdirectory works. Use HTTPS for clipboard support outside localhost.
+Serve `index.html`, `app.js`, `styles.css` and `lucide.svg` together. All local asset paths are relative, so a project subdirectory works. Use HTTPS for clipboard support outside localhost.
 
 The [validation workflow](.github/workflows/validate.yml) checks JavaScript syntax and required HTML hooks on pull requests and pushes to `main`. Before publishing, test selecting a country, changing streams, copying a URL and opening the playlist link.
 
 ## License
 
 [MIT](LICENSE) covers the website code. See the [data notice](https://github.com/AirwaveDB/database/blob/main/NOTICE.md) for directory data and broadcaster rights.
+
+UI icons come from [Lucide](https://lucide.dev/) (lucide-react 0.544.0). The site serves the small SVG subset locally and does not load an icon CDN. See [LICENSE-lucide](LICENSE-lucide).
