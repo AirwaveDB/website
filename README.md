@@ -1,6 +1,6 @@
 # AirwaveDB browser
 
-[Open the radio browser](https://airwavedb.riyo.me/), choose a country, filter stations by name, tag or type, and select a stream. **Copy URL** copies the selected endpoint without starting playback. If the browser blocks clipboard access, a selectable address appears instead.
+[Open the radio browser](https://airwavedb.riyo.me/) and choose a country. On desktop, search the sidebar by name or country code. On smaller screens, tap the country name above the stations. Search by station, genre or language, or filter by station type.
 
 [Country playlists and JSON](https://github.com/AirwaveDB/.github/blob/main/COUNTRIES.md) · [API guide](https://github.com/AirwaveDB/api#get-stream-urls) · [Japan playlist](https://raw.githubusercontent.com/AirwaveDB/streams/main/streams/jp.m3u)
 
@@ -16,7 +16,8 @@ Open [http://127.0.0.1:8080/](http://127.0.0.1:8080/). No build, API key or pack
 
 ## Playback and export
 
-- Choose a stream before pressing **Play** or **Copy URL**. Some stations have several codecs or bitrates. If playback fails, try another endpoint or open the copied URL in a compatible player.
+- Press **Play** to listen. If a station has multiple streams, choose a codec or bitrate from its menu. If playback fails, try another stream or use a compatible player.
+- **Copy URL** copies the selected stream address without playing it. If clipboard access is blocked, the address appears in a selectable field.
 - **M3U playlist** links to all streams for the selected country, regardless of search filters. Copy the link into your player's network stream dialog. **Station JSON** links to the corresponding API data.
 - The browser connects directly to the broadcaster. Availability varies by region, and some browsers cannot play HLS or HTTP-only streams on an HTTPS page. AirwaveDB does not relay or rebroadcast audio.
 
