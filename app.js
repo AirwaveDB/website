@@ -1,4 +1,5 @@
 const API = 'https://raw.githubusercontent.com/AirwaveDB/api/main/v1';
+const PLAYLISTS = 'https://raw.githubusercontent.com/AirwaveDB/streams/main/streams';
 const PAGE_SIZE = 100;
 
 const country = document.querySelector('#country');
@@ -9,8 +10,12 @@ const stationsEl = document.querySelector('#stations');
 const summary = document.querySelector('#summary');
 const more = document.querySelector('#more');
 const template = document.querySelector('#station-template');
+const countryLinks = document.querySelector('#country-links');
+const playlistLink = document.querySelector('#playlist-link');
+const jsonLink = document.querySelector('#json-link');
 
 let current = [];
+let countryRequest;
 let visibleCount = PAGE_SIZE;
 let countryNames;
 
@@ -22,6 +27,47 @@ try {
 
 function countryName(code) {
   try { return countryNames?.of(code) || code; } catch { return code; }
+}
+
+function isHttpUrl(value) {
+  if (typeof value !== 'string') return false;
+  try {
+    const url = new URL(value);
+    return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password;
+  } catch { return false; }
+}
+
+function bindCopy(node, select, streams, name) {
+  const button = node.querySelector('.copy-url');
+  const fallback = node.querySelector('.manual-copy');
+  const input = fallback.querySelector('input');
+  button.title = `Copy stream URL for ${name}`;
+  let resetTimer;
+  function reset() {
+    clearTimeout(resetTimer);
+    button.textContent = 'Copy URL';
+    fallback.hidden = true;
+    input.value = '';
+  }
+  select.addEventListener('change', reset);
+  button.addEventListener('click', async () => {
+    reset();
+    const stream = streams[select.selectedIndex];
+    if (!stream) return;
+    try {
+      await navigator.clipboard.writeText(stream.url);
+      if (streams[select.selectedIndex] !== stream) return;
+      button.textContent = 'Copied';
+      resetTimer = setTimeout(reset, 1800);
+    } catch {
+      // Insecure origins or a denied clipboard permission: expose a selectable URL.
+      if (!node.isConnected || streams[select.selectedIndex] !== stream) return;
+      input.value = stream.url;
+      fallback.hidden = false;
+      input.focus();
+      input.select();
+    }
+  });
 }
 
 function fmtStream(stream) {
@@ -64,6 +110,7 @@ function render() {
   for (const station of visible) {
     const node = template.content.firstElementChild.cloneNode(true);
     node.querySelector('.station-name').textContent = station.name;
+    const streams = (station.streams || []).filter(stream => isHttpUrl(stream.url));
 
     const typeEl = node.querySelector('.station-type');
     if (station.type) typeEl.textContent = station.type;
@@ -72,7 +119,7 @@ function render() {
     const meta = [];
     if (station.subdivision) meta.push(station.subdivision);
     if (station.languages?.length) meta.push(station.languages.join(', '));
-    meta.push(`${station.streams?.length || 0} stream${station.streams?.length === 1 ? '' : 's'}`);
+    meta.push(`${streams.length} stream${streams.length === 1 ? '' : 's'}`);
     node.querySelector('.station-meta').textContent = meta.join(' · ');
 
     const tags = node.querySelector('.station-tags');
@@ -84,16 +131,17 @@ function render() {
     }
 
     const homepage = node.querySelector('.homepage');
-    if (station.homepage) homepage.href = station.homepage;
+    if (isHttpUrl(station.homepage)) homepage.href = station.homepage;
     else homepage.remove();
 
     const select = node.querySelector('.stream-select');
     const player = node.querySelector('.player');
     const play = node.querySelector('.play');
-    const streams = station.streams || [];
 
     if (!streams.length) {
       select.remove();
+      node.querySelector('.copy-url').remove();
+      node.querySelector('.manual-copy').remove();
       play.disabled = true;
       play.textContent = 'No stream';
       player.remove();
@@ -101,10 +149,19 @@ function render() {
       streams.forEach((stream, index) => {
         const option = document.createElement('option');
         option.value = String(index);
-        option.textContent = fmtStream(stream);
+        option.textContent = streams.length > 1 ? `${index + 1}. ${fmtStream(stream)}` : fmtStream(stream);
         select.append(option);
       });
 
+      select.setAttribute('aria-label', `Stream for ${station.name}`);
+      bindCopy(node, select, streams, station.name);
+      select.addEventListener('change', () => {
+        if (!player.hasAttribute('src')) return;
+        player.pause();
+        player.removeAttribute('src');
+        player.load();
+        play.textContent = 'Play';
+      });
       play.addEventListener('click', async () => {
         const stream = streams[Number(select.value) || 0];
         if (!stream) return;
@@ -112,8 +169,8 @@ function render() {
         try {
           await player.play();
           play.textContent = 'Playing';
-        } catch {
-          play.textContent = 'Failed';
+        } catch (error) {
+          if (error.name !== 'AbortError') play.textContent = 'Failed';
         }
       });
       player.addEventListener('pause', () => { if (!player.ended) play.textContent = 'Play'; });
@@ -140,16 +197,22 @@ function resetAndRender() {
 }
 
 async function loadCountry(code) {
+  countryRequest?.abort();
+  countryLinks.hidden = true;
   if (!code) {
     current = [];
     stationsEl.replaceChildren();
-    status.textContent = '';
+    status.textContent = 'Select a country to browse stations.';
     search.disabled = true;
     type.disabled = true;
     more.hidden = true;
     return;
   }
 
+  const request = new AbortController();
+  countryRequest = request;
+  const cc = code.toLowerCase();
+  const url = `${API}/countries/${cc}.json`;
   status.textContent = 'Loading…';
   stationsEl.replaceChildren();
   search.disabled = true;
@@ -157,14 +220,20 @@ async function loadCountry(code) {
   more.hidden = true;
 
   try {
-    const response = await fetch(`${API}/countries/${code.toLowerCase()}.json`);
+    const response = await fetch(url, { signal: request.signal });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
+    if (request.signal.aborted) return;
     current = data.stations || [];
+    jsonLink.href = url;
+    playlistLink.href = `${PLAYLISTS}/${cc}.m3u`;
+    playlistLink.hidden = !data.streamCount;
+    countryLinks.hidden = false;
     search.disabled = false;
     type.disabled = false;
     resetAndRender();
   } catch (error) {
+    if (request.signal.aborted) return;
     current = [];
     status.textContent = `Failed to load ${code}: ${error.message}`;
   }
@@ -180,7 +249,7 @@ async function init() {
     const index = await indexRes.json();
     const countries = await countriesRes.json();
 
-    summary.textContent = `${index.stationCount.toLocaleString()} stations · ${index.streamCount.toLocaleString()} streams · ${index.countryCount.toLocaleString()} country buckets`;
+    summary.textContent = `${index.stationCount.toLocaleString()} stations · ${index.streamCount.toLocaleString()} streams · ${index.countryCount.toLocaleString()} countries and regions`;
 
     for (const item of countries.sort((a, b) => countryName(a.code).localeCompare(countryName(b.code)))) {
       const option = document.createElement('option');

@@ -1,29 +1,31 @@
-# AirwaveDB Website
+# AirwaveDB browser
 
-Static browser and player for the AirwaveDB dataset.
+[Open the radio browser](https://airwavedb.riyo.me/), choose a country, filter stations by name, tag or type, and select a stream. **Copy URL** copies the selected endpoint without starting playback. If the browser blocks clipboard access, a selectable address appears instead.
 
-The site loads country indexes and station data from [`AirwaveDB/api`](https://github.com/AirwaveDB/api). Audio is played directly from each broadcaster's stream endpoint; AirwaveDB does not proxy or rebroadcast audio.
+[Country playlists and JSON](https://github.com/AirwaveDB/.github/blob/main/COUNTRIES.md) · [API guide](https://github.com/AirwaveDB/api#get-stream-urls) · [Japan playlist](https://raw.githubusercontent.com/AirwaveDB/streams/main/streams/jp.m3u)
 
-Large country results are rendered progressively so the browser does not create thousands of player elements at once.
+## Run locally
 
-## Local development
+From the repository root, start any static HTTP server. For example:
 
-Any static HTTP server can serve the repository root.
-
-```bash
-python -m http.server 8080
+```sh
+python -m http.server 8080 --bind 127.0.0.1
 ```
 
-Then open `http://localhost:8080/`.
+Open [http://127.0.0.1:8080/](http://127.0.0.1:8080/). No build, API key or package install is needed. The site loads public [index and country files](https://github.com/AirwaveDB/api#public-files) from GitHub, so it needs internet access.
 
-## Validation
+## Playback and export
 
-Pull requests and pushes to `main` run lightweight JavaScript and HTML-hook checks. The site is plain static HTML/CSS/JavaScript and has no build step or package dependencies.
+- Choose a stream before pressing **Play** or **Copy URL**. Some stations have several codecs or bitrates. If playback fails, try another endpoint or open the copied URL in a compatible player.
+- **M3U playlist** links to all streams for the selected country, regardless of search filters. Copy the link into your player's network stream dialog. **Station JSON** links to the corresponding API data.
+- The browser connects directly to the broadcaster. Availability varies by region, and some browsers cannot play HLS or HTTP-only streams on an HTTPS page. AirwaveDB does not relay or rebroadcast audio.
 
-## Deployment
+## Hosting and checks
 
-The repository is ready for static hosting. GitHub Pages deployment is intentionally not run until Pages is enabled for the repository; the current GitHub integration cannot enable Pages on the organization repository by itself.
+Serve `index.html`, `app.js` and `styles.css` together. All local asset paths are relative, so a project subdirectory works. Use HTTPS for clipboard support outside localhost.
+
+The [validation workflow](.github/workflows/validate.yml) checks JavaScript syntax and required HTML hooks on pull requests and pushes to `main`. Before publishing, test selecting a country, changing streams, copying a URL and opening the playlist link.
 
 ## License
 
-Source code is licensed under the [MIT License](LICENSE).
+[MIT](LICENSE) covers the website code. See the [data notice](https://github.com/AirwaveDB/database/blob/main/NOTICE.md) for directory data and broadcaster rights.
