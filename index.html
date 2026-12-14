@@ -3,89 +3,83 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark light">
-  <title>AirwaveDB</title>
-  <meta name="description" content="Browse and listen to internet radio stations indexed by AirwaveDB.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#111311">
+  <title>AirwaveDB — Internet radio</title>
+  <meta name="description" content="Discover internet radio from around the world. Listen live or copy a station’s direct stream URL.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="./">AirwaveDB</a>
-    <nav>
-      <a href="https://github.com/AirwaveDB/database">Database</a>
-      <a href="https://github.com/AirwaveDB/streams">Streams</a>
+  <a class="skip" href="#directory">Skip to stations</a>
+  <header class="topbar"><div class="shell topbar-inner">
+    <a class="brand" href="./" aria-label="AirwaveDB home"><span class="brand-mark"><svg aria-hidden="true"><use href="lucide.svg#radio"/></svg></span>AirwaveDB</a>
+    <nav aria-label="Primary">
+      <a href="#directory" aria-current="page">Discover</a>
+      <a href="https://github.com/AirwaveDB/.github/blob/main/COUNTRIES.md">Playlists</a>
       <a href="https://github.com/AirwaveDB/api">API</a>
     </nav>
-  </header>
-
-  <main>
-    <section class="intro">
-      <h1>Internet radio directory</h1>
-      <p id="summary">Loading dataset…</p>
-    </section>
-
-    <section class="controls" aria-label="Station filters">
-      <label>
-        Country
-        <select id="country" disabled>
-          <option value="">Select a country</option>
-        </select>
-      </label>
-      <label class="search-wrap">
-        Search
-        <input id="search" type="search" placeholder="Station, category, tag…" disabled>
-      </label>
-      <label>
-        Type
-        <select id="type" disabled>
-          <option value="">Any type</option>
-          <option value="public">Public</option>
-          <option value="community">Community</option>
-          <option value="college">College</option>
-          <option value="internet">Internet</option>
-        </select>
-      </label>
-    </section>
-
-    <div class="result-bar">
-      <div id="status" class="status" role="status">Select a country to browse stations.</div>
-      <div id="country-links" hidden>
-        <a id="playlist-link" target="_blank" rel="noreferrer">M3U playlist</a>
-        <a id="json-link" target="_blank" rel="noreferrer">Station JSON</a>
+  </div></header>
+  <main class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><svg aria-hidden="true"><use href="lucide.svg#radio"/></svg> THE INTERNET RADIO DIRECTORY</p>
+        <h1 id="hero-title">Radio without<br>borders.</h1>
+        <p class="hero-description">Find a station anywhere in the world. Tune in here or take the stream URL to your own player.</p>
+        <p id="summary" class="dataset" role="status">Loading the directory…</p>
       </div>
-    </div>
-    <noscript><a href="https://github.com/AirwaveDB/streams#playlists">Browse playlists without JavaScript</a></noscript>
-    <section id="stations" class="station-list" aria-live="polite"></section>
-    <button id="more" class="more" type="button" hidden>Show more</button>
+      <div class="hero-art" aria-hidden="true">
+        <div class="dial"><div class="dial-grid"></div><div class="dial-core"><svg><use href="lucide.svg#audio"/></svg></div></div>
+        <span class="dial-caption">AIRWAVE / RECEIVER</span><span class="dial-index">01 — ∞</span>
+      </div>
+    </section>
+    <section class="directory" id="directory" aria-labelledby="directory-title">
+      <div class="section-head">
+        <div><p class="eyebrow section-kicker">EXPLORE</p><h2 id="directory-title">Station directory</h2></div>
+        <div id="country-links" class="country-links" hidden>
+          <a id="playlist-link" target="_blank" rel="noreferrer"><svg aria-hidden="true"><use href="lucide.svg#playlist"/></svg>M3U playlist</a>
+          <a id="json-link" target="_blank" rel="noreferrer"><svg aria-hidden="true"><use href="lucide.svg#code"/></svg>Station JSON</a>
+        </div>
+      </div>
+      <div class="controls" aria-label="Station filters">
+        <label class="search-wrap">Search stations<span class="control"><svg aria-hidden="true"><use href="lucide.svg#search"/></svg><input id="search" type="search" placeholder="Station, genre or language" disabled></span></label>
+        <label>Country or region<span class="control"><svg aria-hidden="true"><use href="lucide.svg#globe"/></svg><select id="country" disabled><option value="">Select a country</option></select><svg class="chevron" aria-hidden="true"><use href="lucide.svg#chevron"/></svg></span></label>
+        <label>Station type<span class="control"><select id="type" disabled><option value="">Any type</option><option value="public">Public</option><option value="community">Community</option><option value="college">College</option><option value="internet">Internet</option></select><svg class="chevron" aria-hidden="true"><use href="lucide.svg#chevron"/></svg></span></label>
+      </div>
+      <div class="result-bar"><p id="status" role="status">Loading stations…</p><button id="retry" class="utility" type="button" hidden>Try again</button></div>
+      <noscript><a href="https://github.com/AirwaveDB/.github/blob/main/COUNTRIES.md">Browse playlists without JavaScript</a></noscript>
+      <div id="stations" class="station-list"></div>
+      <button id="more" class="more" type="button" hidden>Show more</button>
+    </section>
+    <footer><p>AirwaveDB indexes public streams. Audio plays directly from each broadcaster.</p><a href="https://github.com/AirwaveDB">Open data on GitHub <svg aria-hidden="true"><use href="lucide.svg#external"/></svg></a></footer>
   </main>
-
-  <footer>
-    <p>AirwaveDB lists third-party stream endpoints. Audio is loaded directly from the broadcaster.</p>
-  </footer>
-
+  <aside id="player-bar" class="player-bar" aria-label="Radio player" hidden>
+    <div class="shell player-inner">
+      <button id="player-toggle" class="player-toggle" type="button" aria-label="Pause radio"><svg aria-hidden="true"><use href="lucide.svg#pause"/></svg></button>
+      <div class="player-copy"><p id="player-status" role="status">Connecting…</p><p id="player-name"></p></div>
+      <div class="player-actions">
+        <button id="player-mute" class="player-icon" type="button" aria-label="Mute radio" aria-pressed="false"><svg aria-hidden="true"><use href="lucide.svg#volume"/></svg></button>
+        <button id="player-stop" class="player-icon" type="button" aria-label="Stop and close player"><svg aria-hidden="true"><use href="lucide.svg#close"/></svg></button>
+      </div>
+      <audio id="audio" preload="none"></audio>
+    </div>
+  </aside>
   <template id="station-template">
     <article class="station">
       <div class="station-main">
-        <div class="station-title-row">
-          <h2 class="station-name"></h2>
-          <span class="station-type"></span>
-        </div>
-        <div class="station-meta"></div>
-        <div class="station-tags"></div>
+        <span class="station-mark"><svg aria-hidden="true"><use href="lucide.svg#radio"/></svg></span>
+        <div class="station-heading"><h3 class="station-name"></h3><p class="station-meta"></p></div>
+        <span class="station-type"></span>
       </div>
+      <div class="station-tags"></div>
       <div class="station-actions">
-        <select class="stream-select" aria-label="Stream"></select>
-        <button class="play" type="button">Play</button>
-        <button class="copy-url" type="button">Copy URL</button>
-        <a class="homepage" target="_blank" rel="noreferrer">Website</a>
+        <button class="play" type="button"><svg aria-hidden="true"><use href="lucide.svg#play"/></svg><span>Play</span></button>
+        <span class="stream-control"><select class="stream-select" aria-label="Stream"></select><svg class="chevron" aria-hidden="true"><use href="lucide.svg#chevron"/></svg></span>
+        <button class="copy-url utility" type="button"><svg aria-hidden="true"><use href="lucide.svg#link"/></svg><span>Copy URL</span></button>
+        <a class="homepage utility" target="_blank" rel="noreferrer"><svg aria-hidden="true"><use href="lucide.svg#external"/></svg><span class="sr-only">Station website</span></a>
       </div>
-      <label class="manual-copy" hidden>Copy the selected stream URL
-        <input type="text" readonly spellcheck="false">
-      </label>
-      <audio class="player" controls preload="none"></audio>
+      <label class="manual-copy" hidden>Copy the selected stream URL<input type="text" readonly spellcheck="false"></label>
     </article>
   </template>
-
   <script type="module" src="app.js"></script>
 </body>
 </html>
