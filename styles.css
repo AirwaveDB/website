@@ -125,11 +125,31 @@ button {
 
 button:not(:disabled):hover { background: var(--panel-2); }
 
-.status {
+.result-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
   min-height: 24px;
   margin-bottom: 10px;
   font-size: 14px;
 }
+
+#country-links:not([hidden]) { display: flex; gap: 16px; }
+#country-links a { text-underline-offset: 3px; }
+
+.manual-copy:not([hidden]) {
+  display: grid;
+  grid-column: 1 / -1;
+  min-width: 0;
+  gap: 6px;
+  color: var(--soft);
+  font-size: 13px;
+}
+
+.manual-copy input { width: 100%; min-width: 0; }
+.copy-url { min-width: 108px; }
 
 .station-list {
   border-top: 1px solid var(--border);
@@ -247,8 +267,8 @@ footer {
   .topbar { padding: 0 18px; }
   nav { gap: 12px; }
   main { width: min(100% - 28px, 1180px); padding-top: 42px; }
-  .controls { grid-template-columns: 1fr; }
-  .station { grid-template-columns: 1fr; }
+  .controls, .station { grid-template-columns: minmax(0, 1fr); }
+  input, select { min-width: 0; }
   .station-actions { flex-wrap: wrap; }
   .stream-select { flex: 1 1 180px; max-width: none; }
   .player { grid-column: 1; }

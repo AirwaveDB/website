@@ -47,7 +47,14 @@
       </label>
     </section>
 
-    <div id="status" class="status" role="status"></div>
+    <div class="result-bar">
+      <div id="status" class="status" role="status">Select a country to browse stations.</div>
+      <div id="country-links" hidden>
+        <a id="playlist-link" target="_blank" rel="noreferrer">M3U playlist</a>
+        <a id="json-link" target="_blank" rel="noreferrer">Station JSON</a>
+      </div>
+    </div>
+    <noscript><a href="https://github.com/AirwaveDB/streams#playlists">Browse playlists without JavaScript</a></noscript>
     <section id="stations" class="station-list" aria-live="polite"></section>
     <button id="more" class="more" type="button" hidden>Show more</button>
   </main>
@@ -69,8 +76,12 @@
       <div class="station-actions">
         <select class="stream-select" aria-label="Stream"></select>
         <button class="play" type="button">Play</button>
+        <button class="copy-url" type="button">Copy URL</button>
         <a class="homepage" target="_blank" rel="noreferrer">Website</a>
       </div>
+      <label class="manual-copy" hidden>Copy the selected stream URL
+        <input type="text" readonly spellcheck="false">
+      </label>
       <audio class="player" controls preload="none"></audio>
     </article>
   </template>
